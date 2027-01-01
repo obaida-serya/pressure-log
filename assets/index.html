@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سجل الضغط</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:#f2f4f8;color:#101a2b;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Kufi Arabic",Tahoma,sans-serif;
+    font-size:16px;line-height:1.5;padding-bottom:26px;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:0 14px}
+  header{
+    background:linear-gradient(160deg,#1d4ed8,#1e3a8a 72%,#172554);
+    color:#fff;border-radius:0 0 22px 22px;padding:18px 16px 20px;margin:0 -14px 16px;
+  }
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{
+    width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.16);
+    display:grid;place-items:center;flex:none
+  }
+  .logo svg{width:22px;height:22px}
+  h1{font-size:19px;margin:0;font-weight:700}
+  .brand p{margin:2px 0 0;font-size:12px;opacity:.82}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .stat{background:rgba(255,255,255,.13);border-radius:14px;padding:10px 12px}
+  .stat span{display:block;font-size:11.5px;opacity:.85;margin-bottom:2px}
+  .stat strong{font-size:19px;font-weight:700;letter-spacing:.2px}
+  .card{background:#fff;border-radius:18px;padding:14px;box-shadow:0 1px 2px rgba(16,26,43,.06),0 6px 18px rgba(16,26,43,.05)}
+  .add .lbl{font-size:13px;color:#6b7c91;margin-bottom:6px}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .field{border:1.5px solid #e2e7ee;border-radius:14px;padding:6px 12px}
+  .field:focus-within{border-color:#1d4ed8}
+  .field small{display:block;font-size:11.5px;color:#6b7c91;margin-top:2px}
+  .field input{
+    border:0;outline:0;width:100%;font-size:24px;font-weight:700;background:transparent;
+    color:#101a2b;padding:2px 0;font-family:inherit;min-width:0
+  }
+  #pulse,#note{
+    width:100%;border:1.5px solid #e2e7ee;border-radius:12px;padding:11px 12px;font-size:15px;
+    font-family:inherit;outline:0;color:#101a2b;background:#fff;margin-top:10px
+  }
+  #pulse:focus,#note:focus{border-color:#1d4ed8}
+  #add{
+    width:100%;margin-top:12px;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:700;
+    color:#fff;background:#1d4ed8;font-family:inherit;cursor:pointer
+  }
+  #add:active{background:#1e40af}
+  .list-head{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 8px}
+  .list-head h2{font-size:15px;margin:0;color:#2b3a4d}
+  .ghost{
+    border:1.5px solid #e2e7ee;background:#fff;color:#1d4ed8;border-radius:999px;
+    padding:6px 12px;font-size:12.5px;font-family:inherit;cursor:pointer
+  }
+  .day{margin-bottom:14px}
+  .day-head{display:flex;justify-content:space-between;font-size:12.5px;color:#6b7c91;padding:0 4px 6px}
+  .day-head b{color:#2b3a4d;font-weight:600}
+  .row{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:11px 12px;margin-bottom:8px;box-shadow:0 1px 2px rgba(16,26,43,.05)}
+  .val{font-size:19px;font-weight:700;direction:ltr;unicode-bidi:isolate;letter-spacing:.3px}
+  .txt{flex:1;min-width:0}
+  .txt .meta{font-size:12px;color:#6b7c91}
+  .txt .note{font-size:12px;color:#8b99aa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .del{border:0;background:transparent;color:#b9c3cf;font-size:18px;padding:4px 2px 4px 6px;cursor:pointer;line-height:1}
+  .empty{text-align:center;color:#8b99aa;font-size:14px;padding:30px 10px;line-height:1.8}
+  .hint{font-size:11.5px;color:#93a1b1;text-align:center;margin:18px 6px 0;line-height:1.7}
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#101a2b;color:#fff;
+    padding:10px 18px;border-radius:999px;font-size:13.5px;opacity:0;pointer-events:none;
+    transition:opacity .2s,transform .2s;z-index:9
+  }
+  .toast.on{opacity:.95;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 12h4l2-5 3 10 2.5-7 1.8 4H22"/>
+        </svg>
+      </div>
+      <div>
+        <h1>سجل الضغط</h1>
+        <p>سجّل قراءاتك واعرضها على طبيبك</p>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>آخر قراءة</span><strong id="sLast" style="direction:ltr;display:block;text-align:right">—</strong></div>
+      <div class="stat"><span>متوسط آخر ٧ أيام</span><strong id="sAvg" style="direction:ltr;display:block;text-align:right">—</strong></div>
+    </div>
+  </header>
+
+  <section class="card add">
+    <div class="lbl">قراءة جديدة</div>
+    <div class="pair">
+      <div class="field">
+        <input id="sys" inputmode="numeric" autocomplete="off" placeholder="120">
+        <small>الانقباضي (العالي)</small>
+      </div>
+      <div class="field">
+        <input id="dia" inputmode="numeric" autocomplete="off" placeholder="80">
+        <small>الانبساطي (الواطي)</small>
+      </div>
+    </div>
+    <input id="pulse" inputmode="numeric" autocomplete="off" placeholder="النبض (اختياري)">
+    <input id="note" placeholder="ملاحظة (اختياري)" maxlength="60" autocomplete="off">
+    <button id="add">أضف القراءة</button>
+  </section>
+
+  <div class="list-head">
+    <h2>القراءات</h2>
+    <button class="ghost" id="copy">نسخ الملخص</button>
+  </div>
+  <div id="list"></div>
+  <div class="empty" id="empty">ما في قراءات مسجّلة بعد.<br>سجّل أول قراءة من فوق.</div>
+
+  <div class="hint">السجل للتوثيق فقط ومش بديل عن الطبيب.<br>كل البيانات على جهازك، والتطبيق ما بيطلب إنترنت ولا أي صلاحية.</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "bp.v1";
+  var items = [];
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      items = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(items)) items = [];
+    } catch (e) { items = []; }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {}
+  }
+  function dayKey(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  }
+  function dayLabel(ts) {
+    var d = new Date(ts), now = new Date();
+    if (dayKey(ts) === dayKey(now.getTime())) return "اليوم";
+    if (dayKey(ts) === dayKey(now.getTime() - 86400000)) return "أمس";
+    return d.toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long" });
+  }
+  function timeLabel(ts) {
+    return new Date(ts).toLocaleTimeString("ar-EG-u-nu-latn", { hour: "2-digit", minute: "2-digit" });
+  }
+  function toast(msg) {
+    var t = document.getElementById("toast");
+    t.textContent = msg; t.classList.add("on");
+    clearTimeout(t._h);
+    t._h = setTimeout(function () { t.classList.remove("on"); }, 1800);
+  }
+  function reading(it) { return it.sys + "/" + it.dia; }
+  function avg(list) {
+    if (!list.length) return null;
+    var s = 0, d = 0;
+    list.forEach(function (x) { s += x.sys; d += x.dia; });
+    return Math.round(s / list.length) + "/" + Math.round(d / list.length);
+  }
+  function recent() {
+    var cut = Date.now() - 7 * 86400000;
+    return items.filter(function (x) { return x.ts >= cut; });
+  }
+  function render() {
+    var sorted = items.slice().sort(function (a, b) { return b.ts - a.ts; });
+    document.getElementById("sLast").textContent = sorted.length ? reading(sorted[0]) : "—";
+    var a = avg(recent());
+    document.getElementById("sAvg").textContent = a || "—";
+
+    var list = document.getElementById("list");
+    var empty = document.getElementById("empty");
+    list.innerHTML = "";
+    empty.style.display = sorted.length ? "none" : "block";
+
+    var groups = [], map = {};
+    sorted.forEach(function (it) {
+      var k = dayKey(it.ts);
+      if (!map[k]) { map[k] = { ts: it.ts, rows: [] }; groups.push(map[k]); }
+      map[k].rows.push(it);
+    });
+    groups.forEach(function (g) {
+      var day = document.createElement("div");
+      day.className = "day";
+      var head = document.createElement("div");
+      head.className = "day-head";
+      head.innerHTML = "<b>" + dayLabel(g.ts) + "</b><span>" + g.rows.length + " قراءة</span>";
+      day.appendChild(head);
+      g.rows.forEach(function (it) {
+        var row = document.createElement("div");
+        row.className = "row";
+        var meta = '<span dir="ltr" style="unicode-bidi:isolate">' + timeLabel(it.ts) + "</span>" +
+          (it.pulse ? " · نبض " + it.pulse : "");
+        row.innerHTML = '<div class="val">' + reading(it) + "</div>" +
+          '<div class="txt"><div class="meta">' + meta + "</div>" +
+          (it.note ? '<div class="note">' + esc(it.note) + "</div>" : "") + "</div>";
+        var del = document.createElement("button");
+        del.className = "del"; del.type = "button";
+        del.setAttribute("aria-label", "حذف");
+        del.textContent = "✕";
+        del.addEventListener("click", function () {
+          if (confirm("تحذف القراءة " + reading(it) + "؟")) {
+            items = items.filter(function (x) { return x.id !== it.id; });
+            save(); render(); toast("انحذفت");
+          }
+        });
+        row.appendChild(del);
+        day.appendChild(row);
+      });
+      list.appendChild(day);
+    });
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c];
+    });
+  }
+  function num(el) {
+    var v = parseInt(String(el.value).replace(/[^\d]/g, ""), 10);
+    return isFinite(v) ? v : NaN;
+  }
+  function add() {
+    var sysEl = document.getElementById("sys"), diaEl = document.getElementById("dia");
+    var pEl = document.getElementById("pulse"), nEl = document.getElementById("note");
+    var s = num(sysEl), d = num(diaEl);
+    if (!(s >= 60 && s <= 260)) { toast("اكتب الانقباضي بشكل صحيح"); sysEl.focus(); return; }
+    if (!(d >= 30 && d <= 160)) { toast("اكتب الانبساطي بشكل صحيح"); diaEl.focus(); return; }
+    if (d >= s) { toast("الانبساطي لازم يكون أقل من الانقباضي"); diaEl.focus(); return; }
+    var p = null;
+    if (String(pEl.value).trim() !== "") {
+      p = num(pEl);
+      if (!(p >= 30 && p <= 220)) { toast("النبض مش صحيح"); pEl.focus(); return; }
+    }
+    items.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      sys: s, dia: d, pulse: p, note: nEl.value.trim(), ts: Date.now()
+    });
+    save();
+    sysEl.value = ""; diaEl.value = ""; pEl.value = ""; nEl.value = "";
+    render();
+    toast("تسجّلت " + s + "/" + d);
+    sysEl.focus();
+  }
+  function summary() {
+    var sorted = items.slice().sort(function (a, b) { return b.ts - a.ts; }).slice(0, 10);
+    if (!sorted.length) return "ما في قراءات مسجّلة.";
+    var lines = ["سجل الضغط"];
+    var a = avg(recent());
+    if (a) lines.push("متوسط آخر 7 أيام: " + a);
+    lines.push("آخر القراءات:");
+    sorted.forEach(function (it) {
+      var d = new Date(it.ts);
+      var date = d.toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "numeric" }) + " " + timeLabel(it.ts);
+      lines.push("- " + date + " — " + reading(it) + (it.pulse ? " (نبض " + it.pulse + ")" : "") + (it.note ? " — " + it.note : ""));
+    });
+    return lines.join("\n");
+  }
+  function copySummary() {
+    var text = summary();
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); toast("انتسخ الملخص"); } catch (e) { toast("ما زبط النسخ"); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast("انتسخ الملخص"); }, fallback);
+    } else { fallback(); }
+  }
+  document.getElementById("add").addEventListener("click", add);
+  document.getElementById("copy").addEventListener("click", copySummary);
+  ["sys", "dia", "pulse"].forEach(function (id) {
+    document.getElementById(id).addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); add(); }
+    });
+  });
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
